@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VivaBot</title>
+<style>
+@font-face{font-family:"Kalam";src:url(/kalam.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--ink:#161616;--grey:#5c5c5c;--pen:#1a3a9c;--red:#c8171e;--rule:#b9cbe4;--marker:#fff07a;--line:36px}
+*{box-sizing:border-box}
+body{margin:0;background:#e4e4e1;color:var(--ink);font:19px/1.5 "Times New Roman",Tinos,"Liberation Serif",serif}
+main{max-width:780px;min-height:100vh;margin:0 auto;background:#fff;padding:34px 56px 60px;border-inline:1px solid #c4c4c0}
+.paper{text-align:center;border-bottom:2px solid var(--ink);padding-bottom:10px}
+h1{font-size:2rem;line-height:1.2;margin:0;font-weight:700}.paper p{margin:2px 0 0}
+.paper .ends{display:flex;justify-content:space-between;gap:16px;margin-top:12px}
+h2{font-size:1.45rem;line-height:1.4;font-weight:700;margin:0;text-wrap:pretty}h2:focus{outline:none}
+p{margin:0 0 12px}.note{font-style:italic}
+[hidden]{display:none!important}
+button,.file{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+button:hover,.file:hover{text-decoration-thickness:2px}
+button.main{background:var(--ink);color:#fff;text-decoration:none;padding:9px 22px 8px}button.main:hover{background:#3a3a3a}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible+.file,.nums input:focus-visible+span{outline:2px solid var(--pen);outline-offset:4px}
+.row{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;margin-top:20px}
+ol.rules{margin:20px 0 26px;padding-left:1.4em}ol.rules li{margin:4px 0}
+.field{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:16px 0}
+.field .dots{flex:1 1 220px;border-bottom:2px dotted var(--ink);min-width:0;overflow-wrap:anywhere;padding:0 6px}
+.field .dots.filled{font:1.15rem/1.4 "Kalam",cursive;color:var(--pen)}
+input[type=file],.nums input{position:absolute;opacity:0;width:1px;height:1px}
+.nums{border:0;padding:0;margin:0;display:flex;gap:10px}.nums label{cursor:pointer}.nums span{display:inline-block;min-width:40px;height:40px;line-height:38px;text-align:center;border:2px solid transparent;border-radius:50%}
+.nums input:checked+span{border-color:var(--pen);color:var(--pen);transform:rotate(-4deg)}
+#steps{display:flex;flex-wrap:wrap;gap:4px 18px;margin:18px 0 26px;color:var(--grey)}#steps .now{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.pen{font-family:"Kalam",cursive;color:var(--red);font-weight:400}
+.ask{display:grid;grid-template-columns:auto 1fr;gap:0 12px}.ask>b{font-size:1.45rem;line-height:1.4}
+.tools{margin:6px 0 0;color:var(--grey);display:flex;gap:22px}
+.script{position:relative;margin-top:20px}
+textarea{display:block;width:100%;min-height:calc(var(--line)*5);resize:none;overflow:hidden;border:0;border-block:1px solid var(--rule);border-radius:0;padding:0 14px 0 62px;font:1.28rem/var(--line) "Kalam",cursive;color:var(--pen);
+background:linear-gradient(90deg,transparent 47px,#e79a9d 47px,#e79a9d 48px,transparent 48px),repeating-linear-gradient(#fff 0 calc(var(--line) - 1px),var(--rule) calc(var(--line) - 1px) var(--line)) local}
+textarea::placeholder{color:#8291b8;opacity:1}
+textarea[readonly]{padding-right:120px;outline:none}
+#tick{position:absolute;right:16px;top:14px;width:92px;height:80px;pointer-events:none}#tick path{fill:none;stroke:var(--red);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#result{margin-top:22px}#verdict{font-size:1.7rem;line-height:1.3}
+#note:empty,#points:empty,#key:empty{display:none}
+.from{margin:14px 0 4px}blockquote{margin:0;padding:0 0 0 1.6em;font-size:1.12rem;line-height:1.65}
+mark{background:linear-gradient(transparent 12%,var(--marker) 12% 88%,transparent 88%);color:inherit;padding:0 2px}
+u{text-decoration:underline wavy var(--red) 1.5px;text-underline-offset:4px}
+#key{margin:8px 0 0;color:var(--grey);font-size:1rem}
+.error{color:var(--red);margin:14px 0 0}.error:empty{display:none}
+.total{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;margin:26px 0 20px}
+#total{font-size:2.3rem;line-height:1;border:3px solid var(--red);border-radius:50% 46% 52% 48%;padding:24px 20px 16px;transform:rotate(-5deg);white-space:nowrap}
+#advice{flex:1 1 240px;margin:0}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 10px;border:1px solid var(--ink);vertical-align:top}th{font-weight:700}td:first-child,td:nth-child(3){text-align:center}td.pen{font-size:1.1rem;line-height:1.35}
+@media(max-width:640px){main{padding:24px 20px 50px;border:0}textarea{padding-left:46px;background-position:-14px 0,0 0}textarea[readonly]{padding-right:84px}#tick{width:66px;height:58px;right:8px}h1{font-size:1.7rem}h2,.ask>b{font-size:1.28rem}table{font-size:1rem}th,td{padding:7px 6px}}
+</style>
+</head>
+<body>
+<main>
+<header class="paper"><h1>VivaBot</h1><p>Viva practice from your own lecture notes</p><div class="ends"><span>Time: no limit</span><span id="marks">Questions: 5</span></div></header>
+
+<section id="setup">
+  <ol class="rules"><li>Give your lecture notes. The questions come only from them.</li><li>Answer as you would in front of the teacher, in your own words.</li><li>After each answer, you will see the line and page it was checked against.</li></ol>
+  <div class="field"><b>Notes:</b><span id="name" class="dots">PDF, PowerPoint, TXT or MD, up to 20 MB</span><input type="file" id="file" accept=".pdf,.pptx,.txt,.md"><label for="file" class="file">Choose a file</label></div>
+  <div class="field"><b id="howmany">Number of questions:</b><fieldset class="nums" id="count" aria-labelledby="howmany"><label><input type="radio" name="count" value="3"><span>3</span></label><label><input type="radio" name="count" value="5" checked><span>5</span></label><label><input type="radio" name="count" value="10"><span>10</span></label><label><input type="radio" name="count" value="15"><span>15</span></label></fieldset></div>
+  <div class="row"><button class="main" id="go" disabled>Start the viva</button><button id="sample">No notes with you? Use the sample ones</button></div>
+  <p class="error" id="error" role="alert"></p>
+  <p class="note" id="mode" style="margin-top:30px"></p>
+</section>
+
+<section id="viva" hidden>
+  <div id="steps" aria-hidden="true"></div>
+  <div class="ask"><b id="where"></b><h2 id="question" tabindex="-1"></h2></div>
+  <div class="tools"><button id="read">Read it to me</button><button id="speak" hidden>Speak my answer</button></div>
+  <div class="script"><textarea id="answer" maxlength="4000" aria-label="Your answer" placeholder="Write your answer here"></textarea>
+    <svg id="tick" viewBox="0 0 92 80" hidden aria-hidden="true"><path id="stroke"/></svg></div>
+  <div class="row"><button class="main" id="check">Hand it in</button><button id="skip">I don't know this one</button></div>
+  <p class="error" id="error2" role="alert"></p>
+  <div id="result" hidden aria-live="polite">
+    <div class="pen" id="verdict"></div><p id="note"></p><p id="points"></p>
+    <p class="from"><b id="page"></b></p><blockquote id="quote"></blockquote><p id="key"></p>
+    <div class="row"><button class="main" id="next"></button><button id="change"></button></div>
+  </div>
+</section>
+
+<section id="report" hidden>
+  <div class="total"><div class="pen" id="total"></div><p id="advice"></p></div>
+  <table><thead><tr><th>No.</th><th>Question</th><th>Page</th><th>Mark</th></tr></thead><tbody id="rows"></tbody></table>
+  <div class="row"><button class="main" id="again">Sit another viva</button><button id="save">Download this result</button></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id), LABEL = {good: "Good answer", partly: "Partly there", "not yet": "Not yet"},
+  SIGN = {good: "✓", partly: "½", "not yet": "✗"}, // red pen strokes: a tick, a half, a cross
+  STROKE = {good: "M8 46C16 52 24 62 30 72C40 44 58 20 86 6", partly: "M20 16L30 8L27 38M74 8C58 28 38 52 20 72M52 50C54 40 70 40 69 49C68 57 56 64 50 72L74 71", "not yet": "M16 10C34 30 54 52 74 72M76 8C56 28 34 50 14 70"};
+let file = null, viva = null, index = 0, results = [], listener = null;
+const show = id => ["setup", "viva", "report"].forEach(s => $(s).hidden = s !== id);
+const css = v => v === "not yet" ? "not" : v;
+
+async function call(url, options) {
+  let reply;
+  try { reply = await fetch(url, options); } catch { throw Error("VivaBot is not running. Start it again in the terminal."); }
+  const data = await reply.json().catch(() => ({}));
+  if (!reply.ok) throw Error(typeof data.detail === "string" ? data.detail : "Something went wrong. Please try again.");
+  return data;
+}
+call("/api/info").then(i => {
+  $("mode").textContent = i.ai ? "Your notes and answers will be sent to the AI service set up for this app, which writes and marks the questions."
+    : "Your notes stay on the computer running VivaBot. Marking works by looking for key words, so it can be wrong. You can always change a mark.";
+  $("sample").hidden = !i.sample;
+}).catch(e => $("error").textContent = e.message);
+
+$("file").onchange = () => { file = $("file").files[0] || null; $("name").textContent = file ? file.name : "no file chosen"; $("name").classList.toggle("filled", !!file); $("go").disabled = !file; };
+const count = () => document.querySelector("[name=count]:checked").value;
+$("count").onchange = () => $("marks").textContent = `Questions: ${count()}`;
+async function begin(kind, body) {
+  $("error").textContent = ""; $("go").disabled = $("sample").disabled = true; $("go").textContent = "Reading your notes…";
+  try {
+    viva = await call(`/api/start?kind=${encodeURIComponent(kind)}&count=${count()}`, {method: "POST", body});
+    index = 0; results = []; $("marks").textContent = `Questions: ${viva.questions.length}`; show("viva"); ask();
+    if (viva.warning) $("error2").textContent = viva.warning;
+  } catch (e) { $("error").textContent = e.message; }
+  $("go").disabled = !file; $("sample").disabled = false; $("go").textContent = "Start the viva";
+}
+$("go").onclick = () => begin(file.name.split(".").pop(), file);
+$("sample").onclick = () => begin("sample");
+
+function steps() {
+  $("steps").replaceChildren(...viva.questions.map((_, i) => {
+    const s = document.createElement("span"); s.textContent = i + 1; if (i === index) s.className = "now";
+    const out = document.createElement("span"); out.append(s);
+    if (results[i]) { const m = document.createElement("span"); m.className = "pen"; m.textContent = " " + SIGN[results[i].verdict]; out.append(m); }
+    return out; }));
+}
+function grow() { // add ruled lines so the whole answer stays in view
+  const a = $("answer"); a.style.height = "auto"; a.style.height = Math.max(5, Math.ceil((a.scrollHeight - 4) / 36)) * 36 + 2 + "px"; a.scrollTop = 0;
+}
+$("answer").oninput = grow;
+function ask() {
+  const q = viva.questions[index];
+  steps(); $("where").textContent = `${index + 1}.`;
+  $("question").textContent = q.question; $("answer").value = ""; $("answer").readOnly = false; $("tick").setAttribute("hidden", "");
+  $("result").hidden = true; $("check").hidden = $("skip").hidden = false; $("error2").textContent = ""; grow(); $("question").focus();
+}
+async function check(text) {
+  stopListening(); $("check").disabled = $("skip").disabled = true; $("error2").textContent = "";
+  try {
+    const r = await call("/api/answer", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({session: viva.session, index, answer: text})});
+    results[index] = {...r, said: text, question: viva.questions[index].question}; result(r);
+  } catch (e) { $("error2").textContent = e.message; }
+  $("check").disabled = $("skip").disabled = false;
+}
+$("check").onclick = () => $("answer").value.trim() ? check($("answer").value) : ($("error2").textContent = "You have not written anything yet. If you do not know, say so.");
+$("skip").onclick = () => { $("answer").value = ""; check(""); };
+
+function result(r) {
+  steps(); $("answer").readOnly = true; $("check").hidden = $("skip").hidden = true; $("result").hidden = false; grow();
+  $("stroke").setAttribute("d", STROKE[r.verdict]); $("tick").removeAttribute("hidden"); $("verdict").textContent = LABEL[r.verdict];
+  $("note").textContent = r.note; $("page").textContent = `Page ${r.page} of your notes says:`;
+  const quote = $("quote"); quote.replaceChildren();
+  if (r.by === "words") {
+    $("points").textContent = ""; $("key").textContent = "Yellow is what you said. Red underline is what you left out.";
+    const said = new Set(r.covered), missed = new Set(r.missed);
+    for (const part of r.quote.split(/([A-Za-z][A-Za-z'’]*|\d+(?:\.\d+)?)/)) {
+      const tag = said.has(part) ? "mark" : missed.has(part) ? "u" : null;
+      if (tag) { const n = document.createElement(tag); n.textContent = part; quote.append(n); } else quote.append(part);
+    }
+  } else {
+    quote.textContent = r.quote; $("key").textContent = "";
+    $("points").textContent = (r.covered.length ? `You said: ${r.covered.join("; ")}. ` : "") + (r.missed.length ? `You left out: ${r.missed.join("; ")}.` : "");
+  }
+  $("change").textContent = r.verdict === "good" ? "This should be wrong" : "I think this is right";
+  $("next").textContent = index + 1 < viva.questions.length ? "Next question" : "See my result"; $("next").focus();
+}
+$("change").onclick = () => { const r = results[index]; r.verdict = r.verdict === "good" ? "not yet" : "good"; r.changed = true; r.note = "You changed this mark yourself."; result(r); };
+$("next").onclick = () => { if (++index < viva.questions.length) ask(); else report(); };
+
+function report() {
+  speechSynthesis?.cancel(); show("report");
+  const good = results.filter(r => r.verdict === "good").length, weak = [...new Set(results.filter(r => r.verdict !== "good").map(r => r.page))].sort((a, b) => a - b);
+  $("total").textContent = `${good}/${results.length}`; $("total").setAttribute("aria-label", `${good} of ${results.length} good answers`);
+  $("advice").textContent = weak.length ? `Before the real viva, read page${weak.length > 1 ? "s" : ""} ${weak.join(", ").replace(/, (\d+)$/, " and $1")} again.` : "Every answer was good. Try more questions, or a different set of notes.";
+  $("rows").replaceChildren(...results.map((r, i) => { const tr = document.createElement("tr");
+    [i + 1, r.question, r.page, `${SIGN[r.verdict]} ${LABEL[r.verdict]}${r.changed ? " (changed by you)" : ""}`].forEach((t, c) => { const td = document.createElement("td"); td.textContent = t; if (c === 3) td.className = "pen"; tr.append(td); }); return tr; }));
+}
+$("again").onclick = () => { $("marks").textContent = `Questions: ${count()}`; show("setup"); };
+$("save").onclick = () => {
+  const text = `# VivaBot result\n\n${$("total").textContent} good answers. ${$("advice").textContent}\n\n` + results.map((r, i) =>
+    `## ${i + 1}. ${r.question}\n\n- Result: ${LABEL[r.verdict]}${r.changed ? " (changed by you)" : ""}\n- Your answer: ${r.said || "(no answer)"}\n- From your notes, page ${r.page}: ${r.quote}\n`).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type: "text/markdown"})); a.download = "vivabot-result.md"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+if (!("speechSynthesis" in window)) $("read").hidden = true;
+$("read").onclick = () => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance($("question").textContent); u.lang = "en-GB"; u.rate = .95; speechSynthesis.speak(u); };
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+$("speak").hidden = !Recognition;
+$("speak").title = "Your browser may send your voice to its own speech service";
+function stopListening() { listener?.stop(); listener = null; $("speak").textContent = "Speak my answer"; }
+$("speak").onclick = () => {
+  if (listener) return stopListening();
+  if ($("answer").readOnly) return;
+  const l = listener = new Recognition(); l.lang = "en-US"; l.continuous = true;
+  l.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal && !$("answer").readOnly) $("answer").value += ($("answer").value ? " " : "") + e.results[i][0].transcript.trim(); grow(); };
+  l.onerror = e => { $("error2").textContent = e.error === "not-allowed" ? "Allow the microphone in your browser to speak your answer." : "Speech did not work here. You can type instead."; };
+  l.onend = () => { if (listener === l) stopListening(); };
+  l.start(); $("speak").textContent = "Stop listening";
+};
+</script>
+</body>
+</html>
